@@ -16,26 +16,15 @@
 .equ VIDAS_INICIAIS, 8
 .equ PONTOS_ACERTO,  10
 
-/* ============================================================================
- * Tabela de conversão Hexadecimal -> Display 7 Segmentos (Tabela 2 do PDF)
- * Bit 0 = seg a ... Bit 6 = seg g (1 = aceso). 'b' e 'd' em minúsculas.
- * ============================================================================ */
-.data
-.align 2
-TABELA_7SEG:
-    .byte 0x3F  /* 0: abcdef  */
-    .byte 0x06  /* 1: bc      */
-    .byte 0x5B  /* 2: abdeg   */
-    .byte 0x4F  /* 3: abcdg   */
-    .byte 0x66  /* 4: bcfg    */
-    .byte 0x6D  /* 5: acdfg   */
-    .byte 0x7D  /* 6: acdefg  */
-    .byte 0x07  /* 7: abc     */
-    .byte 0x7F  /* 8: abcdefg */
-    .byte 0x6F  /* 9: abcdfg  */
-    .byte 0x77  /* A: abcefg  */
-    .byte 0x7C  /* b: cdefg   */
-    .byte 0x39  /* C: adef    */
-    .byte 0x5E  /* d: bcdeg   */
-    .byte 0x79  /* E: adefg   */
-    .byte 0x71  /* F: aefg    */
+/* Temporização (Clock padrão de 50 MHz -> 50.000.000 ciclos = 1 segundo) */
+.equ PERIODO_INICIAL, 50000000   /* 1.0 segundo por passo */
+.equ PERIODO_MINIMO,  10000000   /* 0.2 segundos (limite mínimo de velocidade) */
+
+/* Máscaras de Interrupção (IRQ 0 = Interval Timer, IRQ 1 = Pushbuttons) */
+.equ IRQ_TIMER_MASK,  0x01
+.equ IRQ_KEY_MASK,    0x02
+.equ IRQ_TODAS_MASK,  0x03
+
+/* Máscaras dos botões KEY1 (bit 1) e KEY2 (bit 2) */
+.equ KEY1_MASK,       0x02
+.equ KEY2_MASK,       0x04
