@@ -118,8 +118,12 @@ processa_acerto:
     /* Soma pontos */
     movia r8, pontuacao
     ldw   r9, 0(r8)
-    addi  r9, r9, PONTOS_ACERTO
+    movia r10, pos_alvo
+    ldw   r10, 0(r10)
+    muli  r10, r10, PONTOS_ACERTO
+    add   r9, r9, r10
     stw   r9, 0(r8)
+    call  lcd_mostra_pontos
 
     /* Envia log de ACERTO pela JTAG UART */
     movia r8, rodada_atual
@@ -133,9 +137,8 @@ processa_acerto:
     /* Reduz o período do Timer em 10% (periodo = periodo * 9 / 10) até PERIODO_MINIMO */
     movia r8, periodo_atual
     ldw   r9, 0(r8)
-    muli  r9, r9, 9
-    movi  r10, 10
-    divu  r9, r9, r10
+    srli  r10, r9, 5
+    sub   r9, r9, r10
 
     movia r10, PERIODO_MINIMO
     bge   r9, r10, salva_novo_periodo
@@ -212,6 +215,7 @@ inicia_nova_partida:
 
     movia r8, pontuacao
     stw   r0, 0(r8)
+    call  lcd_mostra_pontos
 
     movia r8, rodada_atual
     stw   r0, 0(r8)
@@ -338,4 +342,48 @@ sorteia_proximo_alvo:
 
     stw   r9, 0(r8)
     andi  r2, r9, 0x0F
+    ret
+
+.data
+lcd_rotulo: .asciz "Pts: "
+
+.text
+.align 2
+lcd_mostra_pontos:
+    movia r8, 0x10003050
+    movi  r9, 1
+    stbio r9, 0(r8)          /* Limpa o LCD e volta ao início da primeira linha */
+
+    movia r10, lcd_rotulo
+lcd_escreve_rotulo:
+    ldbu  r9, 0(r10)
+    beq   r9, r0, lcd_prepara_numero
+    stbio r9, 1(r8)
+    addi  r10, r10, 1
+    br    lcd_escreve_rotulo
+
+lcd_prepara_numero:
+    movia r10, pontuacao
+    ldw   r10, 0(r10)
+    subi  sp, sp, 12
+    mov   r11, sp
+    movi  r12, 10
+
+lcd_separa_digitos:
+    divu  r13, r10, r12
+    muli  r14, r13, 10
+    sub   r14, r10, r14
+    addi  r14, r14, '0'
+    stb   r14, 0(r11)
+    addi  r11, r11, 1
+    mov   r10, r13
+    bne   r10, r0, lcd_separa_digitos
+
+lcd_escreve_digitos:
+    subi  r11, r11, 1
+    ldbu  r9, 0(r11)
+    stbio r9, 1(r8)
+    bne   r11, sp, lcd_escreve_digitos
+
+    addi  sp, sp, 12
     ret
