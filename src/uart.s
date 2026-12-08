@@ -88,47 +88,45 @@ uart_envia_hex_digito:
 
 /* ----------------------------------------------------------------------------
  * uart_envia_decimal
- * Imprime um número inteiro sem sinal (0 a 999) em decimal (mínimo 2 dígitos)
+ * Imprime um número inteiro sem sinal em decimal (mínimo 2 dígitos)
  * Parâmetro: r4 = número inteiro >= 0
  * ---------------------------------------------------------------------------- */
 uart_envia_decimal:
-    subi  sp, sp, 16
-    stw   ra, 0(sp)
-    stw   r16, 4(sp)
-    stw   r17, 8(sp)
-    stw   r18, 12(sp)
+    subi  sp, sp, 20
+    stw   ra, 16(sp)
+    stw   r16, 12(sp)
 
-    mov   r16, r4               /* r16 = número restante */
-    movi  r17, 100              /* Divisor das centenas */
-    movi  r18, 0                /* Flag: já imprimiu centena? */
+    mov   r16, sp               /* Próxima posição livre para um dígito */
+    movi  r10, 10
 
-    /* Centenas (só imprime se >= 100) */
-    divu  r8, r16, r17
-    beq   r8, r0, calc_dezenas
-    addi  r4, r8, '0'
+uart_decimal_separa:
+    divu  r8, r4, r10           /* Quociente */
+    muli  r9, r8, 10
+    sub   r9, r4, r9            /* Resto: próximo dígito decimal */
+    addi  r9, r9, '0'
+    stb   r9, 0(r16)
+    addi  r16, r16, 1
+    mov   r4, r8
+    bne   r4, r0, uart_decimal_separa
+
+    /* Mantém dois dígitos para valores como 01 e 07 */
+    addi  r8, sp, 1
+    bne   r16, r8, uart_decimal_imprime
+    movi  r9, '0'
+    stb   r9, 0(r16)
+    addi  r16, r16, 1
+
+uart_decimal_imprime:
+    subi  r16, r16, 1
+    ldbu  r4, 0(r16)
     call  uart_envia_char
-    muli  r8, r8, 100
-    sub   r16, r16, r8
+    bne   r16, sp, uart_decimal_imprime
 
-calc_dezenas:
-    movi  r17, 10
-    divu  r8, r16, r17          /* Dezenas (sempre imprime para formatar ex: 05) */
-    addi  r4, r8, '0'
-    call  uart_envia_char
-    muli  r8, r8, 10
-    sub   r16, r16, r8
-
-    /* Unidades */
-    addi  r4, r16, '0'
-    call  uart_envia_char
-
-    ldw   ra, 0(sp)
-    ldw   r16, 4(sp)
-    ldw   r17, 8(sp)
-    ldw   r18, 12(sp)
-    addi  sp, sp, 16
+    ldw   r16, 12(sp)
+    ldw   ra, 16(sp)
+    addi  sp, sp, 20
     ret
-
+    
 /* ----------------------------------------------------------------------------
  * uart_log_rodada
  * Imprime o resumo da jogada conforme Seção 4.3 do PDF:
