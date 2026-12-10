@@ -149,18 +149,19 @@ A sequência vem de `historico_alvos`, um vetor de bytes preenchido a cada rodad
 
 ## 4. Dificuldades e soluções
 
-1. **Testar na placa.** Foi a parte mais difícil do projeto. Com o programa rodando direto no hardware, há pouca visibilidade do que acontece por dentro, e um erro de temporização ou de interrupção só aparece nos displays, nos LEDs ou no terminal da UART. Para lidar com isso, cada periférico foi validado isoladamente antes da integração, e a JTAG UART serviu como principal ferramenta de depuração.
-2. **ISRs longas.** Tratar tudo dentro da IRQ tornaria a ISR longa, porque a UART precisa esperar o FIFO e a regra do jogo depende do estado. A solução foi o padrão de *flags* da seção 3.2, que mantém as ISRs mínimas e concentra a lógica no laço principal.
-3. **Retorno correto da exceção.** No Nios II, o endereço em `ea` aponta para a instrução seguinte à interrompida, então o tratador precisa subtrair 4 para reexecutá-la. Além disso, os registradores `estatus`, `ea` e `ra` têm de ser salvos na pilha, porque o tratador usa `call`.
-4. **Impressão de números decimais.** Os números são separados por divisão por 10 (`divu`), e os dígitos saem em ordem inversa, então são empilhados e impressos de trás para frente. Os valores menores que 10 precisavam ser mostrados com dois dígitos (`Rodada 01`). Um *bug* nessa rotina foi corrigido no último *commit* do projeto.
-5. **Pausa sem perder a contagem.** Reprogramar o *Timer* ao despausar reiniciaria o período. Por isso a pausa usa apenas STOP e START.
-6. **Ritmo da dificuldade.** A aceleração foi suavizada em relação ao exemplo do enunciado, para que a partida dure mais rodadas antes de chegar à velocidade máxima (seção 3.4).
+1. **Desenvolver sem a placa.** Foi a maior dificuldade do projeto. O código foi escrito em casa, sem acesso à placa, e só era possível ver se funcionava quando levado para a aula. Como o programa roda direto no hardware, um erro de temporização ou de interrupção só aparece nos displays, nos LEDs ou no terminal da UART, então não dava para validar cada alteração na hora. Cada versão precisava ser escrita com cuidado, na expectativa de que rodasse corretamente na aula. Na última aula o código foi executado na placa e funcionou (veja a seção 5).
+2. **Fazer o código certinho.** Em *assembly*, pequenos detalhes (registradores, pilha, endereço de retorno das interrupções, formato dos logs) quebram o programa inteiro. Para ajudar nessa parte do desenvolvimento, o grupo utilizou um LLM (modelo de linguagem) como apoio.
+3. **ISRs longas.** Tratar tudo dentro da IRQ tornaria a ISR longa, porque a UART precisa esperar o FIFO e a regra do jogo depende do estado. A solução foi o padrão de *flags* da seção 3.2, que mantém as ISRs mínimas e concentra a lógica no laço principal.
+4. **Retorno correto da exceção.** No Nios II, o endereço em `ea` aponta para a instrução seguinte à interrompida, então o tratador precisa subtrair 4 para reexecutá-la. Além disso, os registradores `estatus`, `ea` e `ra` têm de ser salvos na pilha, porque o tratador usa `call`.
+5. **Impressão de números decimais.** Os números são separados por divisão por 10 (`divu`), e os dígitos saem em ordem inversa, então são empilhados e impressos de trás para frente. Os valores menores que 10 precisavam ser mostrados com dois dígitos (`Rodada 01`). Um *bug* nessa rotina foi corrigido no último *commit* do projeto.
+6. **Pausa sem perder a contagem.** Reprogramar o *Timer* ao despausar reiniciaria o período. Por isso a pausa usa apenas STOP e START.
+7. **Ritmo da dificuldade.** A aceleração foi suavizada em relação ao exemplo do enunciado, para que a partida dure mais rodadas antes de chegar à velocidade máxima (seção 3.4).
 
 ---
 
 ## 5. Validação
 
-O jogo foi executado na placa DE2-115 e jogado de ponta a ponta, inclusive com o professor, e funcionou como esperado. Os periféricos foram testados individualmente antes da integração, seguindo o desenvolvimento incremental sugerido no enunciado.
+O código foi desenvolvido em casa, sem acesso à placa, e executado na placa DE2-115 na última aula. O jogo funcionou como esperado e foi jogado, inclusive com o professor. Como o acesso à placa se limitou a essa aula, não foi feita uma bateria sistemática de testes de estresse. Situações como partidas longas, muitas pausas seguidas, troca rápida de chaves e os limites de temporização não foram verificadas de forma sistemática.
 
 ---
 
@@ -174,4 +175,4 @@ O jogo foi executado na placa DE2-115 e jogado de ponta a ponta, inclusive com o
 
 ## 7. Conclusão
 
-O projeto cumpre as regras do enunciado: controle por `KEY1` e `KEY2`, campo de jogo nos displays, `LEDR` em unário, `LEDG` com as vidas, aceleração progressiva e log completo na JTAG UART. A divisão em módulos, o uso de interrupções para tudo o que é temporal ou esporádico e a política de ISRs curtas deixaram o código organizado e fácil de ajustar, já que os parâmetros do jogo estão concentrados em `constantes.s`.
+O projeto implementa as regras do enunciado: controle por `KEY1` e `KEY2`, campo de jogo nos displays, `LEDR` em unário, `LEDG` com as vidas, aceleração progressiva e log completo na JTAG UART. A divisão em módulos, o uso de interrupções para tudo o que é temporal ou esporádico e a política de ISRs curtas deixaram o código organizado e fácil de ajustar, já que os parâmetros do jogo estão concentrados em `constantes.s`.

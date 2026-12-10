@@ -150,4 +150,4 @@ Todos ficam em [`src/constantes.s`](src/constantes.s):
 
 ## ✅ Status
 
-O jogo está completo e funcional: partida, pausa, reinício, aceleração progressiva, vidas, pontuação e log na JTAG UART. Foi executado na placa DE2-115. As limitações conhecidas estão na seção 6 do [relatório](RELATORIO.md).
+O jogo implementa partida, pausa, reinício, aceleração progressiva, vidas, pontuação e log na JTAG UART, e foi executado na placa DE2-115 na última aula, onde funcionou como esperado. O código foi desenvolvido sem acesso à placa e não passou por testes sistemáticos de estresse. Veja as seções 5 e 6 do [relatório](RELATORIO.md) para a validação e as limitações conhecidas.
